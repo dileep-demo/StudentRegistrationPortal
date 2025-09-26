@@ -1,0 +1,294 @@
+﻿@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+
+body {
+    background-color: #f6f8fb;
+    font-family: 'Poppins', sans-serif;
+}
+
+table td {
+    border: none !important;
+    padding-top: 1rem;
+    padding-bottom: 1rem;
+    vertical-align: top;
+    word-break: break-word;
+    white-space: normal;
+}
+
+table thead th {
+    background-color: #f6f8fb !important;
+    border: none !important;
+}
+
+table.dataTable.no-footer {
+    border-bottom: none;
+}
+
+table.dataTable tbody tr {
+    border-bottom: none;
+}
+
+a.text-primary.text-decoration-underline {
+    text-decoration: underline !important;
+}
+
+.custom-tabs {
+    display: flex;
+    justify-content: center;
+    margin-top: 2rem;
+}
+
+.tab-group {
+    display: inline-flex;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(44, 62, 80, 0.04);
+    background: #fff;
+    gap: 0;
+}
+
+.custom-tab-btn {
+    min-width: 180px;
+    padding: 0.85rem 0;
+    border: none;
+    background: #f8f9fb;
+    color: #222;
+    font-weight: 700;
+    font-size: 1rem;
+    text-align: center;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+    border-radius: 0;
+    position: relative;
+    z-index: 1;
+    text-decoration: none;
+}
+
+    .custom-tab-btn.active {
+        background: #0563ff;
+        color: #fff;
+        position: relative;
+        z-index: 2;
+    }
+
+        .custom-tab-btn.active::after {
+            content: "";
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            bottom: -11px;
+            width: 20px;
+            height: 11px;
+            background: #0058FF;
+            opacity: 1;
+            border-radius: 0 0 4px 4px;
+        }
+
+.select-course-header {
+    font-size: 1.2rem;
+    font-weight: bold;
+    margin-bottom: 1.5rem;
+}
+
+
+/* Ensure the table wrapper provides a horizontal scrollbar at the bottom */
+.table-responsive {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    background: transparent;
+    padding-bottom: 2px; /* Optional: space for the scrollbar */
+    scrollbar-color: #c5d0e6 #f4f6fa;
+    scrollbar-width: thin;
+}
+
+    /* Set a min-width so the table scrolls horizontally on small screens */
+    .table-responsive table {
+        min-width: 600px; 
+        width: 100%;
+    }
+
+    /* Professional custom scrollbar styles */
+    .table-responsive::-webkit-scrollbar {
+        height: 10px;
+        background: #f4f6fa;
+        border-radius: 6px;
+    }
+
+    .table-responsive::-webkit-scrollbar-thumb {
+        background: #c5d0e6;
+        border-radius: 6px;
+        transition: background 0.2s;
+    }
+
+        .table-responsive::-webkit-scrollbar-thumb:hover {
+            background: #8faee0;
+        }
+
+    .table-responsive::-webkit-scrollbar-track {
+        background: #f4f6fa;
+        border-radius: 6px;
+    }
+
+td {
+    word-break: break-word;
+    white-space: normal;
+}
+
+.custom-table thead th {
+    background: #f6f8fb;
+    font-weight: 700;
+    text-transform: uppercase;
+    font-size: 0.95rem;
+    border: none;
+}
+
+.custom-table tbody td {
+    vertical-align: middle;
+    border-top: none !important;
+    border-bottom: none !important;
+}
+
+.custom-action-link {
+    color: #0057ff;
+    font-weight: 700;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.custom-pagination .page-item .page-link {
+    border: none;
+    color: #222;
+    border-radius: 6px !important;
+    margin: 0 2px;
+    background: transparent;
+}
+
+.custom-pagination .page-item.active .page-link {
+    background: #0057ff;
+    color: #fff;
+    font-weight: 600;
+}
+
+.custom-pagination .page-item.disabled .page-link {
+    color: #bbb;
+    background: transparent;
+}
+
+.custom-search-group {
+    position: relative;
+    min-width: 160px;
+    max-width: 200px;
+    width: 100%;
+}
+
+.custom-search-input {
+    border-radius: 6px;
+    background: #f5f7fa;
+    border: none;
+    font-size: 0.95rem;
+}
+
+    .custom-search-input:focus {
+        box-shadow: none;
+        border: 1px solid #0057ff;
+        background: #fff;
+    }
+
+.custom-search-icon {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #bbb;
+    pointer-events: none;
+    cursor: pointer;
+}
+
+/* DataTables pagination styles to match admin-index.css */
+.dataTables_wrapper .dataTables_paginate {
+    display: flex !important;
+    justify-content: flex-start !important;
+    align-items: center !important;
+    margin-top: 1.5rem !important;
+    gap: 0.5rem !important;
+}
+
+    .dataTables_wrapper .dataTables_paginate .paginate_button {
+        border: none !important;
+        background: #f4f6fa !important;
+        color: #222 !important;
+        padding: 6px 14px !important;
+        margin: 0 2px !important;
+        border-radius: 6px !important;
+        font-weight: 500 !important;
+        font-size: 1rem !important;
+        transition: background 0.2s, color 0.2s !important;
+        min-width: 32px;
+        min-height: 32px;
+        line-height: 20px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+        .dataTables_wrapper .dataTables_paginate .paginate_button.current,
+        .dataTables_wrapper .dataTables_paginate .paginate_button:active {
+            background: #0057FF !important;
+            color: #fff !important;
+            box-shadow: none !important;
+            font-weight: 600 !important;
+        }
+
+        .dataTables_wrapper .dataTables_paginate .paginate_button:hover:not(.current) {
+            background: #e6eaff !important;
+            color: #0057FF !important;
+        }
+
+        .dataTables_wrapper .dataTables_paginate .paginate_button.disabled,
+        .dataTables_wrapper .dataTables_paginate .paginate_button.disabled:hover {
+            color: #bbb !important;
+            background: #f4f6fa !important;
+            cursor: not-allowed !important;
+            opacity: 0.7 !important;
+        }
+
+    .dataTables_wrapper .dataTables_paginate .ellipsis {
+        color: #7b88a8 !important;
+        padding: 0 0.5rem !important;
+        pointer-events: none !important;
+    }
+
+
+
+/* Add this to give the table the same pill-shaped border */
+.select-course-table {
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+
+@media (max-width: 768px) {
+    .custom-card {
+        padding: 1rem;
+    }
+
+    .custom-tab-btn {
+        padding: 0.75rem 1rem;
+        font-size: 0.95rem;
+    }
+}
+
+
+table.dataTable:focus,
+.select-course-table:focus,
+.select-course-table td:focus,
+.select-course-table th:focus {
+    outline: none !important;
+}
+
+.select-course-table,
+.select-course-table td,
+.select-course-table th {
+    caret-color: transparent;
+}

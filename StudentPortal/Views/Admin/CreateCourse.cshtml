@@ -1,0 +1,139 @@
+﻿@model CourseModel
+
+@{
+    ViewBag.Title = "Create Course";
+}
+
+<html>
+<head>
+    <link rel="stylesheet" href="~/css/course-form.css" />
+    <link href="https://fonts.googleapis.com/css?family=Poppins:200,400,500,600&display=swap" rel="stylesheet">
+    <style>
+        .schedule-entry {
+            border: none !important;
+            box-shadow: none !important;
+        }
+
+        .date-row .form-label {
+            font-size: 0.85rem;
+        }
+
+        .delete-timeslot-btn {
+            background: none;
+            border: none;
+            color: #000; /* Changed to black */
+            font-size: 1.5rem;
+            margin-left: 8px;
+            cursor: pointer;
+            vertical-align: middle;
+        }
+
+            .delete-timeslot-btn:focus {
+                outline: none;
+            }
+    </style>
+</head>
+<body>
+    <form asp-action="CreateCourse" method="post" class="course-form px-4 py-3" style="max-width:900px;margin:auto;">
+        @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+        <h2 class="mb-4 fw-bold" style="font-size:1.3rem;">Create Course</h2>
+
+        <!-- Course Details Section -->
+        <div id="scheduleFields" class="mb-3"></div>
+
+        <!-- Add Schedule Button -->
+        <div class="mb-3" style="text-align:left;">
+            <button type="button" id="addScheduleBtn" class="btn btn-primary mb-2">Add</button>
+        </div>
+
+        <!-- Time Slot Details Section with Delete Icon -->
+        <div class="row mb-3 align-items-end date-row" id="timeSlotRow">
+            <div class="col-md-3">
+                <label class="form-label">From Date</label>
+                <input type="date" name="FromDate" class="form-control timeslot-field" />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">To Date</label>
+                <input type="date" name="ToDate" class="form-control timeslot-field" />
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">From Time</label>
+                <input type="time" name="FromTime" class="form-control timeslot-field" />
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">To Time</label>
+                <input type="time" name="ToTime" class="form-control timeslot-field" />
+            </div>
+            <div class="col-md-2 d-flex align-items-center" style="height:38px;">
+                <button type="button" class="delete-timeslot-btn" title="Reset Time Slot" tabindex="0">
+                    <span aria-hidden="true">&#128465;</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="text-end mt-4">
+            <button type="submit" name="action" value="cancel" class="btn btn-light me-2">Cancel</button>
+            <button type="submit" name="action" value="save" class="btn btn-primary" style="background:#0057FF;">Save</button>
+        </div>
+    </form>
+</body>
+</html>
+
+<script>
+    let scheduleIndex = 0;
+
+    function getScheduleFieldsHtml(index, isInitial = false) {
+        return `
+        <div class="schedule-entry p-3 mb-3 position-relative" data-index="${index}">
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label class="form-label text-uppercase fw-semibold" style="font-size:0.9rem;">Course Name</label>
+                    <input name="Schedules[${index}].CourseName" class="form-control" placeholder="Enter Course Name" required />
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label text-uppercase fw-semibold" style="font-size:0.9rem;">No of Days</label>
+                    <select name="Schedules[${index}].NoOfDays" class="form-select" required>
+                        <option value="">Select dropdown item</option>
+                        ${[1,2,3,4,5,6,7].map(i => `<option value="${i}">${i}</option>`).join('')}
+                    </select>
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label text-uppercase fw-semibold" style="font-size:0.9rem;">Course Description</label>
+                <textarea name="Schedules[${index}].Description" class="form-control" rows="4" placeholder="Enter course description" required></textarea>
+            </div>
+            ${!isInitial ? `<button type="button" class="btn btn-danger btn-sm remove-schedule" style="position:absolute;top:10px;right:10px;">Remove</button>` : ""}
+        </div>
+        `;
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        const scheduleFields = document.getElementById('scheduleFields');
+        // Add the initial set of fields
+        scheduleFields.insertAdjacentHTML('beforeend', getScheduleFieldsHtml(scheduleIndex++, true));
+
+        document.getElementById('addScheduleBtn').addEventListener('click', function () {
+            scheduleFields.insertAdjacentHTML('beforeend', getScheduleFieldsHtml(scheduleIndex++));
+        });
+
+        scheduleFields.addEventListener('click', function (e) {
+            if (e.target.classList.contains('remove-schedule')) {
+                e.target.closest('.schedule-entry').remove();
+                // Re-index the remaining fields for correct model binding
+                let allEntries = Array.from(scheduleFields.children);
+                allEntries.forEach((entry, idx) => {
+                    entry.setAttribute('data-index', idx);
+                    entry.querySelectorAll('input, select, textarea').forEach(input => {
+                        input.name = input.name.replace(/Schedules\[\d+\]/, `Schedules[${idx}]`);
+                    });
+                });
+                scheduleIndex = allEntries.length;
+            }
+        });
+
+        // Reset Time Slot and Date fields when delete icon is clicked
+        document.querySelector('.delete-timeslot-btn').addEventListener('click', function () {
+            document.querySelectorAll('.timeslot-field').forEach(field => field.value = '');
+        });
+    });
+</script>

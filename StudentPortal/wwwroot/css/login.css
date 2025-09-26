@@ -1,0 +1,78 @@
+﻿
+
+body {
+    font-family: 'Montserrat', sans-serif;
+    margin: 0;
+}
+
+.login-bg {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(358deg, #F6F2E9B3 0%, #7B7975 100%), url('/Images/Student-Login-BG-Img.jpg') no-repeat center center;
+    background-size: cover;
+    opacity: 1;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    z-index: -1;
+}
+
+.toggle-btn {
+    font-weight: 700;
+    font-size: 18px;
+    color: #333;
+    opacity: 0.3;
+    background-color: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    outline: none !important;
+}
+
+    .toggle-btn:focus {
+        box-shadow: none !important;
+        outline: none !important;
+    }
+
+    .toggle-btn.active {
+        opacity: 1;
+        border-bottom: 2px solid #0058ff;
+    }
+
+
+    .toggle-btn.active {
+        opacity: 1;
+        border-bottom: 2px solid #0058ff;
+    }
+
+.auth-btn {
+    background-color: #0058ff;
+    border-radius: 24px;
+    color: white;
+    padding: 10px 0;
+    font-weight: 600;
+}
+
+.form-label {
+    font-weight: 600;
+}
+
+a {
+    color: #0058ff;
+}
+
+@media (max-width: 576px) {
+    .card {
+        width: 90% !important;
+        padding: 20px;
+    }
+
+    .toggle-buttons {
+        flex-direction: column;
+        gap: 10px;
+    }
+}
+
+ 

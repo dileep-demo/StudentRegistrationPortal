@@ -1,0 +1,75 @@
+﻿@model CourseModel
+
+@{
+    var schedules = Model.CourseSchedules?.ToList() ?? new List<CourseScheduleModel>();
+}
+
+<form asp-action="EditCourse" method="post" class="course-form px-4 py-3" style="max-width:900px;margin:auto;">
+    <input asp-for="CourseId" type="hidden" />
+
+    <h2 class="mb-4 fw-bold" style="font-size:1.3rem;">Edit Course</h2>
+
+    <div class="row mb-3">
+        <div class="col-md-6">
+            <label asp-for="CourseName" class="form-label text-uppercase fw-semibold" style="font-size:0.9rem;">Course Name</label>
+            <input asp-for="CourseName" class="form-control" placeholder="Enter Course Name" />
+            <span asp-validation-for="CourseName" class="text-danger small"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="NoOfDays" class="form-label text-uppercase fw-semibold" style="font-size:0.9rem;">No of Days</label>
+            <select asp-for="NoOfDays" class="form-select">
+                <option value="">Select dropdown item</option>
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+                <option value="4">4</option>
+                <option value="5">5</option>
+            </select>
+            <span asp-validation-for="NoOfDays" class="text-danger small"></span>
+            <span id="noOfDays-custom-error" class="text-danger small"></span>
+        </div>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Description" class="form-label text-uppercase fw-semibold" style="font-size:0.9rem;">Course Description</label>
+        <textarea asp-for="Description" class="form-control" rows="4" placeholder="Enter course description"></textarea>
+        <span asp-validation-for="Description" class="text-danger small"></span>
+    </div>
+
+    <div id="scheduleFields" class="mb-3">
+        @for (int i = 0; i < schedules.Count; i++)
+        {
+            <div class="row mb-2 align-items-end">
+                <div class="col-md-6">
+                    <label asp-for="@schedules[i].FromDate" class="form-label fw-semibold" style="font-size:0.9rem;">From Date</label>
+                    <input asp-for="@schedules[i].FromDate" type="date" class="form-control" placeholder="DD/MM/YYYY" />
+                </div>
+                <div class="col-md-6 d-flex align-items-end gap-2">
+                    <div class="w-100">
+                        <label asp-for="@schedules[i].FromTime" class="form-label fw-semibold" style="font-size:0.9rem;">From Time</label>
+                        <input asp-for="@schedules[i].FromTime" type="time" class="form-control" placeholder="Select time" />
+                    </div>
+                </div>
+            </div>
+            <div class="row mb-2 align-items-end">
+                <div class="col-md-6">
+                    <label asp-for="@schedules[i].ToDate" class="form-label fw-semibold" style="font-size:0.9rem;">To Date</label>
+                    <input asp-for="@schedules[i].ToDate" type="date" class="form-control" placeholder="DD/MM/YYYY" />
+                </div>
+                <div class="col-md-6 d-flex align-items-end gap-2">
+                    <div class="w-100">
+                        <label asp-for="@schedules[i].ToTime" class="form-label fw-semibold" style="font-size:0.9rem;">To Time</label>
+                        <input asp-for="@schedules[i].ToTime" type="time" class="form-control" placeholder="Select time" />
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <div class="text-end mt-4">
+        <button type="submit" name="action" value="cancel" class="btn btn-light me-2">Cancel</button>
+        <button type="submit" name="action" value="save" class="btn btn-primary" style="background:#0057FF;">Save</button>
+    </div>
+</form>
+
+<script src="~/js/edit-course.js"></script>

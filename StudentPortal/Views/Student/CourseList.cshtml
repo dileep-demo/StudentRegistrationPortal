@@ -1,0 +1,387 @@
+﻿@model IEnumerable<CourseModel>
+@using System.Text.Json
+
+@{
+    Layout = "_Layout";
+    ViewBag.Title = "Course List";
+    string tab = ViewBag.Tab as string ?? "course";
+    var selectedIds = (ViewBag.SelectedCourseIds as IEnumerable<int>)?.ToList() ?? new List<int>();
+}
+<script>
+    // Make selected course IDs available to JS
+    var selectedCourseIds = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(selectedIds));
+</script>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewBag.Title</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+          rel="stylesheet" />
+
+    <!-- DataTables CSS -->
+    <link href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css"
+          rel="stylesheet" />
+
+    <!-- your existing custom styles -->
+    <link rel="stylesheet" href="~/css/course-list.css" />
+    <!-- Pikaday CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pikaday/css/pikaday.css" />
+    <style>
+        /* no changes to your look & feel */
+    </style>
+</head>
+<body class="bg-light">
+
+    <!-- Navigation Tabs -->
+    <div class="d-flex justify-content-center my-4">
+        <div class="btn-group" role="group">
+            <a href="@Url.Action("CourseList", new { tab = "course" })"
+               class="btn @(tab == "course" ? "btn-primary" : "btn-outline-secondary") fw-bold">
+                All Courses
+            </a>
+            <a href="@Url.Action("CourseList", new { tab = "selected" })"
+               class="btn @(tab == "selected" ? "btn-primary" : "btn-outline-secondary") fw-bold">
+                Selected Courses
+            </a>
+        </div>
+    </div>
+
+    <!-- Course List Card -->
+    <div class="select-course-card shadow-sm mx-auto" style="max-width:900px;">
+        <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap">
+            <h4 class="select-course-header mb-0">Course List</h4>
+            <div class="select-course-search-group">
+                <input type="text"
+                       id="courseSearch"
+                       class="select-course-search-input"
+                       placeholder="Search courses…"
+                       autocomplete="off" />
+                <span id="searchIcon" class="select-course-search-icon">
+                    <!-- SVG search icon -->
+                    <svg xmlns="http://www.w3.org/2000/svg"
+                         width="18" height="18" fill="none" viewBox="0 0 24 24">
+                        <circle cx="11" cy="11" r="7" stroke="#bbb" stroke-width="2" />
+                        <line x1="16.5" y1="16.5" x2="22" y2="22"
+                              stroke="#bbb" stroke-width="2" stroke-linecap="round" />
+                    </svg>
+                </span>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table id="coursesTable" class="table select-course-table mb-0">
+                <thead>
+                    <tr>
+                        <th>Course Name</th>
+                        <th>Description</th>
+                        <th class="text-center">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="3" class="text-center text-muted py-4">
+                                No courses available.
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        foreach (var course in Model)
+                        {
+                            var desc = course.Description ?? "";
+                            var truncated = desc.Length > 90
+                            ? desc.Substring(0, 87) + "…"
+                            : desc;
+
+                            // build the array of admin‐set dates
+                            var dates = course.CourseSchedules
+                            .Select(s => s.FromDate.ToString("yyyy-MM-dd"))
+                            .Distinct()
+                            .OrderBy(d => d)
+                            .ToList();
+                            var datesJson = JsonSerializer.Serialize(dates);
+
+                            <tr>
+                                <td>@course.CourseName</td>
+                                <td>@truncated</td>
+                                <td class="text-center">
+                                    <button type="button"
+                                            class="btn btn-link select-course-btn"
+                                            data-course-id="@course.CourseId"
+                                            data-course-name="@course.CourseName"
+                                            data-dates='@Html.Raw(datesJson)'>
+                                        Select
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Select Date & Time Modal -->
+    <div class="modal fade" id="selectScheduleModal" tabindex="-1"
+         aria-labelledby="selectScheduleModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <form asp-controller="Student"
+                      asp-action="SelectCourse"
+                      method="post">
+                    @Html.AntiForgeryToken()
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="selectScheduleModalLabel">
+                            Select Date &amp; Time
+                        </h5>
+                        <button type="button" class="btn-close"
+                                data-bs-dismiss="modal"
+                                aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div id="modalValidationMsg"
+                             class="alert alert-danger d-none"></div>
+
+                        <input type="hidden"
+                               id="modalCourseId"
+                               name="courseId" />
+
+                        <div class="mb-3">
+                            <label for="modalScheduleDate"
+                                   class="form-label">Date</label>
+                            <input type="text"
+                                   class="form-control"
+                                   id="modalScheduleDate"
+                                   name="scheduleDate"
+                                   autocomplete="off"
+                                   required />
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="modalScheduleTime"
+                                   class="form-label">Time</label>
+                            <input type="time"
+                                   class="form-control"
+                                   id="modalScheduleTime"
+                                   name="scheduleTime"
+                                   required />
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button"
+                                class="btn btn-secondary"
+                                data-bs-dismiss="modal">
+                            Cancel
+                        </button>
+                        <button type="submit"
+                                class="btn btn-primary"
+                                disabled>
+                            Save
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Already Selected Modal -->
+    <div class="modal fade" id="alreadySelectedModal" tabindex="-1" aria-labelledby="alreadySelectedModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="alreadySelectedModalLabel">Notice</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body" id="alreadySelectedModalBody">
+                    <!-- Message will be set by JS -->
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">OK</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Modal -->
+    <div class="modal fade" id="notificationModal" tabindex="-1"
+         aria-labelledby="notificationModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="notificationModalLabel">Notice</h5>
+                    <button type="button" class="btn-close"
+                            data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    @(
+                                        TempData["Error"]
+                                        ?? TempData["Conflict"]
+                                        ?? TempData["Success"]
+                                        )
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary"
+                            data-bs-dismiss="modal">
+                        OK
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/pikaday/pikaday.js"></script>
+
+    <script>
+        $(document).ready(function() {
+          // DataTable setup
+          $('#coursesTable').DataTable({
+            paging      : true,
+            pageLength  : 6,
+            ordering    : false,
+            searching   : true,
+            lengthChange: false,
+            info        : false,
+            dom         : 't<"bottom d-flex justify-content-start"p>',
+            language    : { search: "", paginate: { previous: "<", next: ">" } }
+          });
+
+          // live search
+          $('#courseSearch').on('keyup', function() {
+            $('#coursesTable').DataTable().search(this.value).draw();
+          });
+          $('#searchIcon').on('click', function() {
+            $('#coursesTable').DataTable().search($('#courseSearch').val()).draw();
+          });
+
+          // show notice if any
+          var notice = "@(TempData["Error"] ?? TempData["Conflict"] ?? TempData["Success"])";
+          if (notice) {
+            new bootstrap.Modal(document.getElementById('notificationModal')).show();
+          }
+
+          // Pikaday instance
+          var pikadayInstance = null;
+
+          // on Select click: show modal and setup Pikaday for allowed dates
+          $('.select-course-btn').on('click', function(e) {
+            e.preventDefault();
+
+            var courseId   = $(this).data('course-id');
+            var courseName = $(this).data('course-name');
+            var dates      = $(this).data('dates'); // ["yyyy-MM-dd", …]
+
+            // Check if course is already selected
+            if (selectedCourseIds && selectedCourseIds.indexOf(courseId) !== -1) {
+                $('#alreadySelectedModalBody').text('"' + courseName + '" already selected.');
+                new bootstrap.Modal(document.getElementById('alreadySelectedModal')).show();
+                return;
+            }
+
+            $('#modalCourseId').val(courseId);
+            $('#selectScheduleModalLabel').text(
+              'Select Date & Time for "' + courseName + '"'
+            );
+
+            $('#modalScheduleTime').val('');
+            $('#modalValidationMsg').addClass('d-none').text('');
+            $('#selectScheduleModal button[type="submit"]').prop('disabled', true);
+
+            // Destroy previous Pikaday instance if exists
+            if (pikadayInstance) {
+              pikadayInstance.destroy();
+            }
+
+            // Convert allowed dates to a Set for fast lookup
+            var allowedDatesSet = new Set(dates);
+
+            // Initialize Pikaday with only allowed dates enabled
+            pikadayInstance = new Pikaday({
+              field: document.getElementById('modalScheduleDate'),
+              format: 'YYYY-MM-DD',
+              toString(date, format) {
+                // format date as yyyy-MM-dd
+                const yyyy = date.getFullYear();
+                const mm = ('0' + (date.getMonth() + 1)).slice(-2);
+                const dd = ('0' + date.getDate()).slice(-2);
+                return `${yyyy}-${mm}-${dd}`;
+              },
+              parse(dateString, format) {
+                // parse date as yyyy-MM-dd
+                const parts = dateString.split('-');
+                return new Date(parts[0], parts[1] - 1, parts[2]);
+              },
+              disableDayFn: function(date) {
+                // Only enable dates in allowedDatesSet
+                const yyyy = date.getFullYear();
+                const mm = ('0' + (date.getMonth() + 1)).slice(-2);
+                const dd = ('0' + date.getDate()).slice(-2);
+                return !allowedDatesSet.has(`${yyyy}-${mm}-${dd}`);
+              },
+              minDate: new Date(dates[0]),
+              maxDate: new Date(dates[dates.length - 1])
+            });
+
+            // Set to first allowed date by default
+            $('#modalScheduleDate').val(dates[0]);
+
+            new bootstrap.Modal(document.getElementById('selectScheduleModal')).show();
+          });
+
+          // Validate date and enable submit only if valid
+          $('#modalScheduleDate, #modalScheduleTime').on('change input', function() {
+            var date = $('#modalScheduleDate').val();
+            var time = $('#modalScheduleTime').val();
+            var valid = false;
+            if (pikadayInstance && date && time) {
+              // Check if the selected date is enabled
+              var d = pikadayInstance.getDate();
+              if (d) {
+                var yyyy = d.getFullYear();
+                var mm = ('0' + (d.getMonth() + 1)).slice(-2);
+                var dd = ('0' + d.getDate()).slice(-2);
+                valid = pikadayInstance._o.disableDayFn(d) === false && date === `${yyyy}-${mm}-${dd}`;
+              }
+            }
+            $('#selectScheduleModal button[type="submit"]').prop('disabled', !valid);
+          });
+
+          // AJAX‐validate schedule before saving
+          $('#modalScheduleDate, #modalScheduleTime').on('change', function() {
+            var date = $('#modalScheduleDate').val();
+            var time = $('#modalScheduleTime').val();
+            if (!date || !time) return;
+
+            $.post('@Url.Action("ValidateSchedule", "Student")', {
+              courseId     : $('#modalCourseId').val(),
+              scheduleDate : date,
+              scheduleTime : time
+            })
+            .done(function(res) {
+              if (res.success) {
+                $('#modalValidationMsg').addClass('d-none').text('');
+              } else {
+                $('#modalValidationMsg').removeClass('d-none').text(res.message);
+                $('#selectScheduleModal button[type="submit"]').prop('disabled', true);
+              }
+            })
+            .fail(function() {
+              $('#modalValidationMsg').removeClass('d-none')
+                .text('Validation error. Please try again.');
+              $('#selectScheduleModal button[type="submit"]').prop('disabled', true);
+            });
+          });
+        });
+    </script>
+</body>
+</html>

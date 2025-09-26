@@ -1,0 +1,71 @@
+﻿/* Import Google Font */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap');
+
+/* Navbar background and shadow */
+.navbar {
+    background-color: #ffffff;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+
+    /* Brand and profile use Poppins */
+    .navbar .navbar-brand,
+    .navbar .profile-section span {
+        font-family: 'Poppins', sans-serif;
+    }
+
+    /* Placeholder color scoped to navbar */
+    .navbar .form-control::placeholder {
+        color: #5A607F;
+        opacity: 1;
+    }
+
+    /* Hide profile name on xs, show ≥576px */
+    .navbar .fw-medium {
+        display: none;
+    }
+
+@media (min-width: 576px) {
+    .navbar .fw-medium {
+        display: inline-block;
+    }
+}
+
+/* === Search Bar Container === */
+.navbar .search-bar {
+    position: relative;
+    max-width: 140px;
+    width: 100%;
+    background: #ffffff;
+    border: none; /* removed the border */
+    border-radius: 4px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+    transition: box-shadow .3s; /* no border-color transition */
+}
+
+    .navbar .search-bar:focus-within {
+        /* keep shadow but no border-color */
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+
+    /* === Precise Input Positioning & Typography === */
+    .navbar .search-bar .form-control.position-absolute {
+        top: 25px;
+        left: 324px;
+        width: 58px;
+        height: 20px;
+        padding: 0;
+        border: none;
+        background: transparent;
+        font-family: 'Poppins', sans-serif;
+        font-size: 14px;
+        line-height: 20px;
+        letter-spacing: 0;
+        color: #5A607F;
+        opacity: 1;
+        text-align: left;
+    }
+
+
+#searchBtn {
+    color: #7E84A3 !important;
+}

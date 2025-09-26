@@ -1,0 +1,126 @@
+﻿@using System.Security.Claims
+@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+    var currentTab = ViewContext.HttpContext.Request.Query["tab"].ToString();
+    var role = User.FindFirst(ClaimTypes.Role)?.Value?.ToLower() ?? "";
+}
+
+<!-- Link navbar-specific CSS -->
+<link rel="stylesheet" href="~/css/navbar.css" />
+
+<nav class="navbar border-bottom bg-white mb-4" role="navigation" aria-label="Main navigation">
+    <div class="container-fluid">
+        <!-- Changed flex-column to flex-row so brand and search sit side by side -->
+        <div class="d-flex flex-row bg-white align-items-center justify-content-md-between w-100">
+
+            <!-- Brand -->
+            <a asp-controller="Home"
+               asp-action="Index"
+               class="navbar-brand fs-2 fw-bold text-dark mb-3 mb-md-0">
+                SRP
+            </a>
+
+            <!-- Global Search Bar -->
+            <div class="search-bar mb-3 mb-md-0 flex-grow-1 mx-md-4">
+                <form asp-controller="@currentController"
+                      asp-action="@currentAction"
+                      method="get">
+                    <div class="input-group w-100 p-0">
+                        @* Search input is absolutely positioned via CSS *@
+
+                        @if (!string.IsNullOrEmpty(currentTab))
+                        {
+                            <input type="hidden" name="tab" value="@currentTab" />
+                        }
+
+                        <button class="btn"
+                                type="button"
+                                id="searchBtn"
+                                aria-label="Open search options">
+                            <i class="bi bi-search"></i>
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Auth / Profile Section -->
+            <div class="text-center text-md-end mb-3 mb-md-0 profile-section">
+                @if (User.Identity.IsAuthenticated)
+                {
+                    var name = User.FindFirst(ClaimTypes.Name)?.Value;
+                    <div class="d-inline-flex align-items-center gap-2">
+                        <img src="~/images/nav-person.png"
+                             class="rounded-circle"
+                             width="36"
+                             height="36"
+                             alt="Profile" />
+                        <span class="d-none d-md-inline-block fw-medium">
+                            @(role == "user" ? name : "Admin")
+                        </span>
+                        <form asp-controller="Student"
+                              asp-action="Logout"
+                              method="post"
+                              class="d-inline ms-2">
+                            @Html.AntiForgeryToken()
+                            <button type="submit"
+                                    class="btn btn-outline-danger rounded-pill px-4">
+                                Log Out
+                            </button>
+                        </form>
+                    </div>
+                }
+                else
+                {
+                    <div class="d-inline-flex gap-2">
+                        <a asp-controller="Student"
+                           asp-action="Login"
+                           class="btn btn-outline-primary rounded-pill px-4">
+                            Log In
+                        </a>
+                        <a asp-controller="Student"
+                           asp-action="SignUp"
+                           class="btn btn-primary rounded-pill px-4">
+                            Sign Up
+                        </a>
+                    </div>
+                }
+            </div>
+
+        </div>
+    </div>
+</nav>
+
+<!-- Search Modal (unchanged) -->
+<div class="modal fade" id="searchModal" tabindex="-1" aria-labelledby="searchModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="searchModalLabel">Search Options</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>Choose where you’d like to search:</p>
+                <div class="d-grid gap-2">
+                    @if (role == "admin")
+                    {
+                        <a asp-controller="Admin"
+                           asp-action="Index"
+                           class="btn btn-outline-primary btn-lg">
+                            Search Admin
+                        </a>
+                    }
+                    <a asp-controller="Student"
+                       asp-action="CourseList"
+                       class="btn btn-outline-secondary btn-lg">
+                        Search Student
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/navbar.js"></script>
+}

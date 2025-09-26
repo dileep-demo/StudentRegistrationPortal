@@ -1,0 +1,75 @@
+@model CourseModel
+
+<div class="container py-3">
+    <table class="table border-0" style="width:100%; border:none;">
+        <tbody>
+            <tr>
+                <th class="border-0" style="width:180px; font-weight:600;">Course Name</th>
+                <td class="border-0">@Model.CourseName</td>
+            </tr>
+            <tr>
+                <th class="border-0" style="font-weight:600;">Number of Days</th>
+                <td class="border-0">@Model.NoOfDays</td>
+            </tr>
+            <tr>
+                <th class="border-0" style="font-weight:600;">Description</th>
+                <td class="border-0">@Model.Description</td>
+            </tr>
+            @{
+                var schedule = Model.CourseSchedules?.FirstOrDefault();
+            }
+            <tr>
+                <th class="border-0" style="font-weight:600;">From Date</th>
+                <td class="border-0">
+                    @if (schedule != null)
+                    {
+                        @schedule.FromDate.ToString("d/M/yyyy")
+                    }
+                    else
+                    {
+                        <span class="text-muted">N/A</span>
+                    }
+                </td>
+            </tr>
+            <tr>
+                <th class="border-0" style="font-weight:600;">To Date</th>
+                <td class="border-0">
+                    @if (schedule != null)
+                    {
+                        @schedule.ToDate.ToString("d/M/yyyy")
+                    }
+                    else
+                    {
+                        <span class="text-muted">N/A</span>
+                    }
+                </td>
+            </tr>
+            <tr>
+                <th class="border-0" style="font-weight:600;">From Time</th>
+                <td class="border-0">
+                    @if (schedule != null)
+                    {
+                        @DateTime.Today.Add(schedule.FromTime).ToString("h:mm tt")
+                    }
+                    else
+                    {
+                        <span class="text-muted">N/A</span>
+                    }
+                </td>
+            </tr>
+            <tr>
+                <th class="border-0" style="font-weight:600;">To Time</th>
+                <td class="border-0">
+                    @if (schedule != null)
+                    {
+                        @DateTime.Today.Add(schedule.ToTime).ToString("h:mm tt")
+                    }
+                    else
+                    {
+                        <span class="text-muted">N/A</span>
+                    }
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>
